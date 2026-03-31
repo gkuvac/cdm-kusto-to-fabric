@@ -1,0 +1,38 @@
+// PRICING — wrappers over CDM functions
+
+// Source: database('Prices').CDM_Prices()
+.create-or-alter function with (folder = "cdm/pricing", docstring = "Pricing fact (schema-resilient)") pricing_v_FactPricing()
+{
+    database('Prices').CDM_Prices()
+    | extend ProductCode = tostring(column_ifexists('ProductCode',''))
+    | extend AccountId = tostring(column_ifexists('AccountId',''))
+    | extend PricingCurrency = tostring(column_ifexists('PricingCurrency',''))
+    | extend PricingUnit = tostring(column_ifexists('PricingUnit',''))
+    | extend EffectiveDate = todatetime(column_ifexists('EffectiveDate', datetime(null)))
+    | extend ExpirationDate = todatetime(column_ifexists('ExpirationDate', datetime(null)))
+    | extend PricePointId = tostring(column_ifexists('PricePointId',''))
+    | extend PricePointVersion = tostring(column_ifexists('PricePointVersion',''))
+    | extend PricingCurrencyListUnitPrice = todouble(column_ifexists('PricingCurrencyListUnitPrice', real(null)))
+    | extend PricingCurrencyContractedUnitPrice = todouble(column_ifexists('PricingCurrencyContractedUnitPrice', real(null)))
+    | extend PricingCurrencyEffectiveUnitPrice = todouble(column_ifexists('PricingCurrencyEffectiveUnitPrice', real(null)))
+    | extend DateKey = iif(isnull(EffectiveDate), '', format_datetime(EffectiveDate,'yyyyMMdd'))
+    | project PricePointId,
+              PricePointVersion,
+              ProductCode,
+              AccountId,
+              PricingCurrency,
+              PricingUnit,
+              EffectiveDate,
+              ExpirationDate,
+              DateKey,
+              PricingCurrencyListUnitPrice,
+              PricingCurrencyContractedUnitPrice,
+              PricingCurrencyEffectiveUnitPrice
+}
+
+// Customer dimension derived from Pricing
+.create-or-alter function with (folder = "cdm/pricing", docstring = "Customer dimension (derived)") pricing_v_DimCustomer()
+{
+    pricing_v_FactPricing()
+    | summarize by AccountId
+}

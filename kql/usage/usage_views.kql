@@ -1,0 +1,30 @@
+// USAGE / CHARGES — wrappers over CDM functions
+
+// Source: database('Charges').CDM_Charges_Daily()
+.create-or-alter function with (folder = "cdm/usage", docstring = "Usage/Charges fact (schema-resilient)") usage_v_FactUsage()
+{
+    database('Charges').CDM_Charges_Daily()
+    | extend ProductCode = tostring(column_ifexists('ProductCode',''))
+    | extend AccountId = tostring(column_ifexists('AccountId',''))
+    | extend ChargeDate = todatetime(column_ifexists('ChargeDate', datetime(null)))
+    | extend Quantity = todouble(column_ifexists('Quantity', real(null)))
+    | extend BilledCost = todouble(column_ifexists('BilledCost', real(null)))
+    | extend PricingCurrencyEffectiveCost = todouble(column_ifexists('PricingCurrencyEffectiveCost', real(null)))
+    | extend Currency = tostring(column_ifexists('PricingCurrency', column_ifexists('Currency','')))
+    | extend DateKey = iif(isnull(ChargeDate), '', format_datetime(ChargeDate,'yyyyMMdd'))
+    | project ProductCode,
+              AccountId,
+              ChargeDate,
+              DateKey,
+              Quantity,
+              BilledCost,
+              PricingCurrencyEffectiveCost,
+              Currency
+}
+
+// Customer dimension derived from Usage/Charges
+.create-or-alter function with (folder = "cdm/usage", docstring = "Customer dimension (derived)") usage_v_DimCustomer()
+{
+    usage_v_FactUsage()
+    | summarize by AccountId
+}

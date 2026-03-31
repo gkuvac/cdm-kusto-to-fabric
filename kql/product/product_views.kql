@@ -1,0 +1,28 @@
+// PRODUCT — wrappers over CDM functions
+
+// Source: database('Products').CDM_Products()
+.create-or-alter function with (folder = "cdm/product", docstring = "Product dimension (schema-resilient)") product_v_DimProduct()
+{
+    database('Products').CDM_Products()
+    | extend ProductCode = tostring(column_ifexists('ProductCode',''))
+    | extend PublisherDisplayName = tostring(column_ifexists('PublisherDisplayName', column_ifexists('PublisherName','')))
+    | extend ProductOwnershipSellingMotion = tostring(column_ifexists('ProductOwnershipSellingMotion',''))
+    | extend ServiceFamilyName = tostring(column_ifexists('ServiceFamilyName',''))
+    | extend ServiceName = tostring(column_ifexists('ServiceName',''))
+    | extend CatalogProductId = tostring(column_ifexists('CatalogProductId',''))
+    | extend IsInternalProduct = tobool(column_ifexists('IsInternalProduct', bool(false)))
+    | project ProductCode,
+              PublisherDisplayName,
+              ProductOwnershipSellingMotion,
+              ServiceFamilyName,
+              ServiceName,
+              CatalogProductId,
+              IsInternalProduct
+}
+
+// Publisher dimension derived from Products (no separate source assumed)
+.create-or-alter function with (folder = "cdm/product", docstring = "Publisher dimension (derived)") product_v_DimPublisher()
+{
+    product_v_DimProduct()
+    | summarize by PublisherDisplayName
+}

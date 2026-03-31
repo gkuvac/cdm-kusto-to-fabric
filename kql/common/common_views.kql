@@ -1,0 +1,11 @@
+// COMMON — helper dimensions
+
+.create-or-alter function with (folder = "cdm/common", docstring = "Date dimension (generated)") common_v_DimTime(startDate:datetime, endDate:datetime)
+{
+    range d from startDate to endDate step 1d
+    | extend DateKey = format_datetime(d, 'yyyyMMdd')
+    | extend Date = d
+    | extend Year = datetime_part('Year', d)
+    | extend Month = datetime_part('Month', d)
+    | extend Day = datetime_part('Day', d)
+}

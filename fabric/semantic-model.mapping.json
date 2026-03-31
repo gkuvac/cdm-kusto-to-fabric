@@ -1,0 +1,154 @@
+{
+  "workspace": "PDX DS Commerce [DEV]",
+  "models": [
+    {
+      "name": "CDM Product (DEV)",
+      "tables": [
+        {
+          "name": "DimProduct",
+          "source": "KustoFunction",
+          "kql": "product_v_DimProduct"
+        },
+        {
+          "name": "DimPublisher",
+          "source": "KustoFunction",
+          "kql": "product_v_DimPublisher"
+        }
+      ],
+      "relationships": [
+        {
+          "fromTable": "DimProduct",
+          "fromColumn": "PublisherDisplayName",
+          "toTable": "DimPublisher",
+          "toColumn": "PublisherDisplayName",
+          "type": "ManyToOne",
+          "active": true,
+          "note": "Join on publisher display name (placeholder)."
+        }
+      ],
+      "measures": [
+        {
+          "name": "Product Count",
+          "expression": "TODO_DAX"
+        }
+      ]
+    },
+    {
+      "name": "CDM Pricing (DEV)",
+      "tables": [
+        {
+          "name": "DimProduct",
+          "source": "KustoFunction",
+          "kql": "product_v_DimProduct"
+        },
+        {
+          "name": "DimCustomer",
+          "source": "KustoFunction",
+          "kql": "pricing_v_DimCustomer"
+        },
+        {
+          "name": "FactPricing",
+          "source": "KustoFunction",
+          "kql": "pricing_v_FactPricing"
+        }
+      ],
+      "relationships": [
+        {
+          "fromTable": "FactPricing",
+          "fromColumn": "ProductCode",
+          "toTable": "DimProduct",
+          "toColumn": "ProductCode",
+          "type": "ManyToOne",
+          "active": true
+        },
+        {
+          "fromTable": "FactPricing",
+          "fromColumn": "AccountId",
+          "toTable": "DimCustomer",
+          "toColumn": "AccountId",
+          "type": "ManyToOne",
+          "active": true
+        }
+      ],
+      "measures": [
+        {
+          "name": "Pricing Rows",
+          "expression": "TODO_DAX"
+        },
+        {
+          "name": "Retail Unit Price",
+          "expression": "TODO_DAX"
+        },
+        {
+          "name": "Negotiated Unit Price",
+          "expression": "TODO_DAX"
+        }
+      ]
+    },
+    {
+      "name": "CDM Usage (DEV)",
+      "tables": [
+        {
+          "name": "DimProduct",
+          "source": "KustoFunction",
+          "kql": "product_v_DimProduct"
+        },
+        {
+          "name": "DimCustomer",
+          "source": "KustoFunction",
+          "kql": "usage_v_DimCustomer"
+        },
+        {
+          "name": "DimTime",
+          "source": "KustoFunction",
+          "kql": "common_v_DimTime"
+        },
+        {
+          "name": "FactUsage",
+          "source": "KustoFunction",
+          "kql": "usage_v_FactUsage"
+        }
+      ],
+      "relationships": [
+        {
+          "fromTable": "FactUsage",
+          "fromColumn": "ProductCode",
+          "toTable": "DimProduct",
+          "toColumn": "ProductCode",
+          "type": "ManyToOne",
+          "active": true
+        },
+        {
+          "fromTable": "FactUsage",
+          "fromColumn": "AccountId",
+          "toTable": "DimCustomer",
+          "toColumn": "AccountId",
+          "type": "ManyToOne",
+          "active": true
+        },
+        {
+          "fromTable": "FactUsage",
+          "fromColumn": "DateKey",
+          "toTable": "DimTime",
+          "toColumn": "DateKey",
+          "type": "ManyToOne",
+          "active": true
+        }
+      ],
+      "measures": [
+        {
+          "name": "Usage Rows",
+          "expression": "TODO_DAX"
+        },
+        {
+          "name": "Total Quantity",
+          "expression": "TODO_DAX"
+        },
+        {
+          "name": "Total Effective Cost",
+          "expression": "TODO_DAX"
+        }
+      ]
+    }
+  ]
+}
